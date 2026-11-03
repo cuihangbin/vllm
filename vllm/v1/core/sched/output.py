@@ -231,6 +231,7 @@ class KVConnectorBlockState:
 @dataclass
 class SchedulerOutput:
     # list of the requests that are scheduled for the first time.
+    # MRV2 also uses full request data to refresh resumed or recomputed requests.
     # We cache the request's data in each worker process, so that we don't
     # need to re-send it every scheduling step.
     scheduled_new_reqs: list[NewRequestData]

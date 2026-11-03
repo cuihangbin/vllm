@@ -87,6 +87,7 @@ steps:
     - vllm/utils/
     - vllm/v1/
     - tests/v1/core
+    - examples/disaggregated/kv_load_failure_recovery_offline/
     - tests/v1/executor
     - tests/v1/kv_offload
     - tests/v1/simple_kv_offload

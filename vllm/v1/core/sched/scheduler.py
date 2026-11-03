@@ -246,6 +246,8 @@ class Scheduler(SchedulerInterface):
 
         # IDs of requests preempted since the last call to schedule().
         self.reset_preempted_req_ids: set[str] = set()
+        # Running requests whose device state must follow a KV-load rollback.
+        self.recomputed_req_ids: set[str] = set()
 
         # Counter for requests waiting for streaming input. Used to calculate
         # number of unfinished requests
@@ -1650,6 +1652,29 @@ class Scheduler(SchedulerInterface):
                 )
                 for req in scheduled_new_reqs
             ]
+            if self.recomputed_req_ids:
+                self.recomputed_req_ids.difference_update(
+                    req.request_id for req in scheduled_new_reqs
+                )
+                cached_running_reqs = []
+                for req in scheduled_running_reqs:
+                    if req.request_id not in self.recomputed_req_ids:
+                        cached_running_reqs.append(req)
+                        continue
+                    # MRV2 keeps progress and sampling state on the GPU. A
+                    # cached-request diff only updates its CPU progress mirror.
+                    # Refresh the worker state with the retained KV block table
+                    # and committed tokens, without preempting the request.
+                    new_reqs_data.append(
+                        NewRequestData.from_request(
+                            req,
+                            self.kv_cache_manager.get_block_ids(req.request_id),
+                            req._all_token_ids,
+                            uses_mrope=self.model_uses_mrope,
+                        )
+                    )
+                    self.recomputed_req_ids.remove(req.request_id)
+                scheduled_running_reqs = cached_running_reqs
         else:
             new_reqs_data = [
                 NewRequestData.from_request(
@@ -3022,6 +3047,7 @@ class Scheduler(SchedulerInterface):
         self, request: Request, delay_free_blocks: bool = False
     ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
         assert request.is_finished()
+        self.recomputed_req_ids.discard(request.request_id)
 
         if self.aux_output_connector is not None:
             self.aux_output_connector.request_finished(request)
@@ -3618,9 +3644,13 @@ class Scheduler(SchedulerInterface):
             (req_block_ids,) = self.kv_cache_manager.get_block_ids(req_id)
             # We iterate only over blocks that may contain externally computed
             # tokens
-            req_num_computed_tokens = (
-                request.num_computed_tokens - num_scheduled_tokens.get(req_id, 0)
+            # The optimistic counter can include later async batches as well
+            # as the batch reporting the failure. None of their tokens form
+            # a valid prefix. Stale shares already belong to an earlier reset.
+            pending_tokens = (
+                request.num_in_flight_tokens - request.num_stale_output_tokens
             )
+            req_num_computed_tokens = request.num_computed_tokens - pending_tokens
 
             req_num_computed_blocks = (
                 req_num_computed_tokens + self.block_size - 1
@@ -3782,6 +3812,9 @@ class Scheduler(SchedulerInterface):
                 request.num_output_placeholders = 0
                 if request.spec_token_ids:
                     request.spec_token_ids = []
+
+        if self.use_v2_model_runner:
+            self.recomputed_req_ids.update(sync_failed_req_ids)
 
         # Return sync affected IDs to skip in update_from_output
         return sync_failed_req_ids

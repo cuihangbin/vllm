@@ -222,6 +222,80 @@ def test_sync_load_failure(
     assert scheduler.connector.get_num_new_matched_tokens.call_count == 3
     assert scheduler.connector.request_finished.call_count == 2
 
+    if scheduler.use_v2_model_runner:
+        retained_blocks = scheduler.kv_cache_manager.get_block_ids(request2.request_id)
+        recovery_output = scheduler.schedule()
+        (refreshed,) = recovery_output.scheduled_new_reqs
+        assert refreshed.req_id == request2.request_id
+        assert refreshed.num_computed_tokens == (
+            min(invalid_block_idxs) * scheduler.block_size
+        )
+        assert refreshed.block_ids == retained_blocks
+        assert refreshed.prefill_token_ids == list(request2.all_token_ids)
+        assert request2.request_id not in recovery_output.scheduled_cached_reqs.req_ids
+        assert request2.status == RequestStatus.RUNNING
+        assert request2.num_preemptions == 0
+        assert not scheduler.recomputed_req_ids
+
+
+def test_sync_recovery_aborted_before_worker_refresh(scheduler: Scheduler):
+    request = create_request(num_tokens=4 * scheduler.block_size)
+    scheduler.add_request(request)
+    scheduler.connector = create_mock_connector()
+    scheduler.connector.get_num_new_matched_tokens.return_value = (
+        3 * scheduler.block_size,
+        False,
+    )
+    scheduler.connector.request_finished.return_value = (False, None)
+    scheduler.connector.take_events.return_value = ()
+    scheduled = scheduler.schedule()
+    invalid_block = scheduled.scheduled_new_reqs[0].block_ids[0][2]
+    scheduler.update_from_output(
+        scheduled,
+        create_model_runner_output([request], invalid_block_ids={invalid_block}),
+    )
+    scheduler.finish_requests([request.request_id], RequestStatus.FINISHED_ABORTED)
+    assert not scheduler.recomputed_req_ids
+    assert request.request_id not in scheduler.requests
+    assert not scheduler.schedule().scheduled_new_reqs
+
+
+def test_sync_failure_shared_prefix_excludes_all_inflight_tokens(scheduler: Scheduler):
+    request1 = create_request(num_tokens=1600, common_prefix_len=800)
+    request2 = create_request(num_tokens=1600, common_prefix_len=800)
+    scheduler.add_request(request1)
+    scheduler.add_request(request2)
+    scheduler.connector = create_mock_connector()
+    scheduler.connector.get_num_new_matched_tokens.side_effect = (
+        _make_get_num_new_matched_tokens({request1.request_id: 1584}, async_load=False)
+    )
+    scheduler.connector.request_finished.return_value = (False, None)
+    scheduler.connector.take_events.return_value = ()
+
+    first = scheduler.schedule()
+    shared_prefix = next(
+        req.num_computed_tokens
+        for req in first.scheduled_new_reqs
+        if req.req_id == request2.request_id
+    )
+    invalid_block = first.scheduled_new_reqs[0].block_ids[0][49]
+    second = scheduler.schedule()
+    assert request2.request_id in second.num_scheduled_tokens
+    assert (
+        request2.num_in_flight_tokens > first.num_scheduled_tokens[request2.request_id]
+    )
+
+    scheduler.update_from_output(
+        first,
+        create_model_runner_output(
+            [request1, request2], invalid_block_ids={invalid_block}
+        ),
+    )
+    assert request1.num_computed_tokens == 49 * scheduler.block_size
+    assert request2.num_computed_tokens == shared_prefix
+    assert request1.status == request2.status == RequestStatus.RUNNING
+    assert request1.num_preemptions == request2.num_preemptions == 0
+
 
 @pytest.mark.parametrize(
     "num_prompt_blocks,"
