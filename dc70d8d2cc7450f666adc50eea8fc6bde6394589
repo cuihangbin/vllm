@@ -1,0 +1,21 @@
+docs/features/speculative_decoding/dmtp.md
+  s_1c43c897aabde3::t_c3933aa04d7815 37-38,40-43
+vllm/v1/worker/gpu/spec_decode/dmtp/config.py
+  s_1c43c897aabde3::t_ddf256aef6d512 45-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612100003.100",
+  "base_commit_sha": "dc70d8d2cc7450f666adc50eea8fc6bde6394589",
+  "prompts": {},
+  "sessions": {
+    "s_1c43c897aabde3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bf56dd3d-0666-429c-8c72-56c3a1aca8ec",
+        "model": "unknown"
+      },
+      "human_author": "cuihangbin <111357255+cuihangbin@users.noreply.github.com>"
+    }
+  }
+}
