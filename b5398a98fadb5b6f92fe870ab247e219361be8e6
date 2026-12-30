@@ -1,0 +1,19 @@
+docs/features/speculative_decoding/dmtp.md
+  s_1c43c897aabde3::t_de545e46448202 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8-2612100003.100",
+  "base_commit_sha": "b5398a98fadb5b6f92fe870ab247e219361be8e6",
+  "prompts": {},
+  "sessions": {
+    "s_1c43c897aabde3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bf56dd3d-0666-429c-8c72-56c3a1aca8ec",
+        "model": "unknown"
+      },
+      "human_author": "cuihangbin <111357255+cuihangbin@users.noreply.github.com>"
+    }
+  }
+}
