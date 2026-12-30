@@ -1,0 +1,31 @@
+docs/configuration/optimization.md
+  s_53b6520fb9cc09::t_b4e430f33cca1d 132-148
+tests/v1/core/test_scheduler.py
+  s_53b6520fb9cc09::t_79c2531f23059f 85-90,1636-1799
+tests/v1/core/utils.py
+  s_53b6520fb9cc09::t_43e3d20588f289 101-102,170-171
+vllm/config/scheduler.py
+  s_53b6520fb9cc09::t_69f867a0721f99 306-316,414-415,454-463
+vllm/engine/arg_utils.py
+  s_53b6520fb9cc09::t_6ed5d209b4c292 754-755,1945-1951,2929-2930
+vllm/v1/core/sched/scheduler.py
+  s_53b6520fb9cc09::t_c2fd402720c8fa 68,465-477,3306,3329-3343,3718-3719
+vllm/v1/core/sched/uniboost.py
+  s_53b6520fb9cc09::t_7404bffc33f8d2 1-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "1c256662ebaa408cbb873acfc25a06545811d35d",
+  "prompts": {},
+  "sessions": {
+    "s_53b6520fb9cc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e3b3de-a028-4020-892c-ba868ed5daa7",
+        "model": "unknown"
+      },
+      "human_author": "cuihangbin <cuihangbin@didiglobal.com>"
+    }
+  }
+}
