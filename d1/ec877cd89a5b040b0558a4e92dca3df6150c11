@@ -1,0 +1,25 @@
+benchmarks/uniboost/README.md
+  s_53b6520fb9cc09::t_7174ab6c4e8528 1-53
+benchmarks/uniboost/run_uniboost_bench.sh
+  s_53b6520fb9cc09::t_4299cfdd402af4 1-154
+benchmarks/uniboost/uniboost_replay.py
+  s_53b6520fb9cc09::t_c8fbc22490157a 1-174
+benchmarks/uniboost/uniboost_trace.py
+  s_53b6520fb9cc09::t_f3f916a6a6f43c 1-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "d1ec877cd89a5b040b0558a4e92dca3df6150c11",
+  "prompts": {},
+  "sessions": {
+    "s_53b6520fb9cc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e3b3de-a028-4020-892c-ba868ed5daa7",
+        "model": "unknown"
+      },
+      "human_author": "cuihangbin <cuihangbin@didiglobal.com>"
+    }
+  }
+}
