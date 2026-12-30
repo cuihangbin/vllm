@@ -1,0 +1,19 @@
+vllm/v1/core/sched/prefill_utils.py
+  s_53b6520fb9cc09::t_e0ba780a65820e 72-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "6d10cae2a892ce0f54a2912bba24fc46966684d2",
+  "prompts": {},
+  "sessions": {
+    "s_53b6520fb9cc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e3b3de-a028-4020-892c-ba868ed5daa7",
+        "model": "unknown"
+      },
+      "human_author": "cuihangbin <111357255+cuihangbin@users.noreply.github.com>"
+    }
+  }
+}
