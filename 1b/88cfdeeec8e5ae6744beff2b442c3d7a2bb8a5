@@ -1,0 +1,21 @@
+tests/v1/core/test_scheduler.py
+  s_53b6520fb9cc09::t_2ea5ea714cfaa1 1679-1717
+vllm/v1/core/sched/prefill_utils.py
+  s_53b6520fb9cc09::t_400a977d3c4461 35-36,41-44,50-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "1b88cfdeeec8e5ae6744beff2b442c3d7a2bb8a5",
+  "prompts": {},
+  "sessions": {
+    "s_53b6520fb9cc09": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6e3b3de-a028-4020-892c-ba868ed5daa7",
+        "model": "unknown"
+      },
+      "human_author": "cuihangbin <cuihangbin@didiglobal.com>"
+    }
+  }
+}
